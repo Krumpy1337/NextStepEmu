@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in — NeXTstep</title>
+  <link rel="stylesheet" href="login.css">
+  <script src="login.js?v=2" defer></script>
+</head>
+<body>
+  <main class="login-window">
+    <div class="titlebar">Workspace Login</div>
+    <div class="login-body">
+      <div class="brand"><div class="cube">NeXT</div><div><h1>Welcome back.</h1><p>Choose an account to enter the workspace.</p></div></div>
+      <form id="login-form">
+        <label for="username">Username</label><input id="username" name="username" autocomplete="username" required maxlength="32">
+        <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="256">
+        <div class="actions"><button type="submit">Sign in</button><button type="button" id="guest-login">Continue as guest</button></div>
+      </form>
+      <div class="actions"><button type="button" id="discord-login">Sign in with Discord</button></div>
+      <p class="status" id="login-status" role="status" aria-live="polite"></p>
+      <p class="footnote">Guest data stays in this browser. Discord accounts keep their own separate workspace.</p>
+    </div>
+  </main>
+</body>
+</html>

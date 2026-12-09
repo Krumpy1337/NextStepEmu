@@ -1,0 +1,9 @@
+{
+  "name": "nextstep-web-workspace",
+  "private": true,
+  "version": "1.0.0",
+  "dependencies": {
+    "@bjorn3/browser_wasi_shim": "0.4.2",
+    "browsercc": "0.1.1"
+  }
+}

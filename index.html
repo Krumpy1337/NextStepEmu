@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#555555">
+  <title>NeXTstep — a little computer on the web</title>
+  <link rel="stylesheet" href="style.css?v=19">
+  <link rel="stylesheet" href="apps.css?v=2">
+  <script src="session.js"></script>
+  <script src="account.js?v=5" defer></script>
+  <script src="apps-setup.js?v=2" defer></script>
+  <script src="desktop.js?v=14" defer></script>
+  <script src="btop.js?v=1" defer></script>
+  <script src="terminal.js?v=11" defer></script>
+  <script src="browser.js?v=2" defer></script>
+  <script src="spotify-config.js" defer></script>
+  <script src="music.js?v=3" defer></script>
+  <script src="code-editor.js?v=2" defer></script>
+  <script src="office.js" defer></script>
+  <script src="file-viewer.js?v=5" defer></script>
+  <script src="local-drive.js?v=2" defer></script>
+  <script src="apps.js?v=1" defer></script>
+  <script src="projects.js?v=1" defer></script>
+  <script src="window-menu.js?v=2" defer></script>
+  <script src="temple.js" type="module"></script>
+</head>
+<body>
+  <svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="icon-computer" viewBox="0 0 64 64"><path fill="#161616" d="M7 7h47v39H7z"/><path fill="#aaa" d="M11 11h39v29H11z"/><path fill="#555" d="M14 14h33v23H14z"/><path fill="#333" d="M20 46h20l4 7H16z"/><path fill="#ccc" d="M9 53h44v5H9z"/><path fill="#eee" d="M17 56h29v2H17z"/><path fill="#e1ae48" d="M18 18h25v2H18z"/><path fill="#ddd" d="M18 23h18v2H18zm0 5h23v2H18z"/></symbol>
+    <symbol id="icon-folder" viewBox="0 0 64 64"><path fill="#171717" d="M5 17h22l5 5h27v34H5z"/><path fill="#ddd" d="M8 20h18l5 5h25v28H8z"/><path fill="#fff" d="M10 28h44v2H10z"/><path fill="#999" d="M10 30h44v21H10z"/><path fill="#ccc" d="M10 30h44l-5 19H6z"/><path fill="#fff" d="M10 30h44v2H10z"/></symbol>
+    <symbol id="icon-terminal" viewBox="0 0 64 64"><path fill="#111" d="M5 8h54v48H5z"/><path fill="#eee" d="M8 11h48v42H8z"/><path fill="#222" d="M11 17h42v33H11z"/><path fill="#ddd" d="M15 22l6 5-6 5v-3l3-2-3-2zm9 10h10v2H24z"/><path fill="#aaa" d="M11 13h42v2H11z"/></symbol>
+    <symbol id="icon-note" viewBox="0 0 64 64"><path fill="#111" d="M12 5h32l10 10v44H12z"/><path fill="#eee" d="M15 8h27l9 9v39H15z"/><path fill="#aaa" d="M42 8v10h9z"/><path fill="#777" d="M20 26h25v2H20zm0 6h25v2H20zm0 6h19v2H20zm0 6h23v2H20z"/></symbol>
+    <symbol id="icon-info" viewBox="0 0 64 64"><path fill="#111" d="M8 8h48v48H8z"/><path fill="#ddd" d="M11 11h42v42H11z"/><path fill="#333" d="M27 27h10v21H27zm0-12h10v8H27z"/><path fill="#fff" d="M14 14h8v2h-8z"/></symbol>
+    <symbol id="icon-prefs" viewBox="0 0 64 64"><path fill="#161616" d="M6 9h52v46H6z"/><path fill="#ccc" d="M9 12h46v40H9z"/><path fill="#555" d="M15 20h34v3H15zm0 10h34v3H15zm0 10h34v3H15z"/><path fill="#eee" stroke="#333" stroke-width="2" d="M24 17h8v9h-8zm12 10h8v9h-8zm-17 10h8v9h-8z"/></symbol>
+    <symbol id="icon-browser" viewBox="0 0 64 64"><path fill="#151515" d="M6 8h52v48H6z"/><path fill="#ddd" d="M9 11h46v42H9z"/><path fill="#555" d="M12 14h40v6H12z"/><circle fill="#9d91b9" cx="32" cy="36" r="15"/><path fill="none" stroke="#f8f3f5" stroke-width="2" d="M18 36h28M32 22c-8 8-8 20 0 28m0-28c8 8 8 20 0 28M21 28h22M21 44h22"/></symbol>
+    <symbol id="icon-temple" viewBox="0 0 64 64"><path fill="#111" d="M6 8h52v48H6z"/><path fill="#55f" d="M9 11h46v42H9z"/><path fill="#fff" d="M12 17h40v33H12z"/><path fill="#ffd400" d="M29 20h6v8h8v6h-8v13h-6V34h-8v-6h8z"/><path fill="#55f" d="M12 14h40v3H12z"/></symbol>
+    <symbol id="icon-office" viewBox="0 0 64 64"><path fill="#171717" d="M5 17h22l5 5h27v34H5z"/><path fill="#d6bfcf" d="M8 20h18l5 5h25v28H8z"/><path fill="#fff" d="M10 28h44v2H10z"/><path fill="#846882" d="M21 33h6v6h-6zm9 0h6v6h-6zm9 0h6v6h-6zm-18 9h6v6h-6zm9 0h6v6h-6zm9 0h6v6h-6z"/></symbol>
+    <symbol id="icon-music" viewBox="0 0 64 64"><path fill="#171717" d="M6 8h52v48H6z"/><path fill="#ccc" d="M9 11h46v42H9z"/><circle fill="#333" cx="30" cy="33" r="17"/><circle fill="#aaa" cx="30" cy="33" r="7"/><circle fill="#333" cx="30" cy="33" r="2"/><path fill="#666" d="M43 14h8v29h-8z"/><path fill="#eee" d="M45 17h4v11h-4z"/></symbol>
+    <symbol id="icon-code" viewBox="0 0 64 64"><path fill="#111" d="M6 8h52v48H6z"/><path fill="#ccc" d="M9 11h46v42H9z"/><path fill="#222b36" d="M12 17h40v33H12z"/><path fill="#87c5dc" d="M23 24l-7 7 7 7v-4l-3-3 3-3zm18 0 7 7-7 7v-4l3-3-3-3z"/><path fill="#e2bb70" d="M35 21h3l-9 20h-3z"/></symbol>
+  </svg>
+
+  <main class="desktop" id="desktop" data-background="wallpaper" data-window-theme="lavender" aria-label="NeXT-inspired desktop">
+    <div class="desktop-label"><span>NeXT</span>step <small>WORKSPACE</small></div>
+    <a class="desktop-credit" href="https://portfolio.krumpy.xyz/" target="_blank" rel="noopener noreferrer">Made by Krumpy</a>
+    <div class="desktop-icons" aria-label="Desktop items">
+      <button class="desktop-icon" data-open="workspace"><svg><use href="#icon-computer"></use></svg><span>Computer</span></button>
+      <button class="desktop-icon" data-open="files"><svg><use href="#icon-folder"></use></svg><span>Home</span></button>
+      <button class="desktop-icon" data-open="notes"><svg><use href="#icon-note"></use></svg><span>Read Me</span></button>
+    </div>
+
+    <button class="workspace-launcher" id="workspace-launcher" aria-expanded="false" aria-controls="workspace-menu">Workspace ▾</button>
+    <button class="settings-sync-warning" id="settings-sync-warning" data-open="preferences" hidden></button>
+    <aside class="menu" id="workspace-menu" aria-label="Workspace menu" hidden>
+      <div class="menu-title">Workspace</div>
+      <button data-open="workspace">Info <span>›</span></button>
+      <button data-open="files">File Viewer <span>›</span></button>
+      <button data-open="terminal">Terminal <span>›</span></button>
+      <button data-open="browser">Web Browser <span>›</span></button>
+      <button data-open="music">Music Player <span>›</span></button>
+      <button data-open="code">Code Editor <span>›</span></button>
+      <button data-open="office">Office <span>›</span></button>
+      <button data-open="templeos">TempleOS <span>›</span></button>
+      <button data-open="notes">Read Me <span>›</span></button>
+      <button data-open="preferences">Preferences <span>›</span></button>
+      <button data-open="system">System Properties <span>›</span></button>
+      <button data-open="users" class="admin-only" hidden>Users &amp; Groups <span>›</span></button>
+      <button data-open="get-started" class="guest-only" hidden>Keep your desktop <span>›</span></button>
+      <div class="menu-separator"></div>
+      <button id="tidy">Arrange Windows</button>
+      <button class="sign-out">Sign out</button>
+    </aside>
+
+    <section class="windows" id="windows" aria-label="Application windows">
+      <article class="window get-started-window" id="window-get-started" data-window="get-started" aria-label="Get started" hidden>
+        <div class="titlebar"><button class="window-close" aria-label="Close Get Started"></button><span>Get Started</span><button class="window-minimize" aria-label="Minimize Get Started"></button></div>
+        <div class="window-content get-started-content">
+          <h2>Make this desktop yours</h2>
+          <p>Sign in with Discord to keep your desktop across devices.</p>
+          <p>Your guest files stay in this browser and are not moved to your Discord account.</p>
+          <button class="classic-button" id="guest-discord-login">Sign in with Discord</button>
+          <p id="discord-status" role="status"></p>
+        </div>
+      </article>
+      <article class="window welcome-window" id="window-workspace" data-window="workspace" aria-label="Welcome window">
+        <div class="titlebar"><button class="window-close" aria-label="Close Welcome"></button><span>Welcome to NeXTstep</span><button class="window-minimize" aria-label="Minimize Welcome"></button></div>
+        <div class="window-content welcome-content">
+          <div class="welcome-kicker">THE WORKSPACE MANAGER <span aria-hidden="true">✦</span></div>
+          <svg class="star-sticker" viewBox="0 0 48 48" aria-hidden="true"><path fill="#655368" d="M20 3h8v6h6v6h6v8h-6v8h-6v7h-8v-7h-6v-8H8v-8h6V9h6z"/><path fill="#f3c6d4" d="M21 6h6v6h6v6h5v4h-7v8h-5v6h-4v-6h-5v-8h-7v-4h5v-6h6z"/><path fill="#655368" d="M18 20h3v3h-3zm9 0h3v3h-3zm-4 5h3v2h-3z"/><path fill="#fff5ed" d="M17 15h3v2h-3z"/></svg>
+          <div class="welcome-heading"><div class="cube" aria-hidden="true"><span>NeXT</span></div><div><h1>A little computer<br>on the web.</h1><p class="welcome-subtitle">A tribute to the machine that thought different.</p></div></div>
+          <div class="rule"></div>
+          <p>Welcome back to a quieter kind of desktop. Open a folder, explore the terminal, or leave a note for yourself. Everything is right where you left it.</p>
+          <div class="welcome-actions"><button class="classic-button" data-open="files">Explore the Workspace</button><button class="classic-button" data-open="notes">Read Me</button></div>
+          <div class="welcome-footer"><span>NeXT-inspired workspace &nbsp;✦</span><span>Built for the web&nbsp; • &nbsp;2026</span></div>
+        </div>
+      </article>
+
+      <article class="window files-window" id="window-files" data-window="files" aria-label="File Viewer window" hidden>
+        <div class="titlebar"><button class="window-close" aria-label="Close File Viewer"></button><span>File Viewer</span><button class="window-minimize" aria-label="Minimize File Viewer"></button></div>
+        <div class="window-content viewer-content">
+          <div class="viewer-toolbar"><button class="classic-button" id="viewer-up">Up</button><strong id="viewer-path"></strong></div>
+          <div class="viewer-layout">
+            <nav class="viewer-sidebar" aria-label="File locations">
+              <button data-location="home">Home</button><button data-location="desktop">Desktop</button><button data-location="documents">Documents</button>
+              <button data-location="applications">Applications</button><button data-location="office">Office</button><button id="local-drive-location">Local Drive</button>
+            </nav>
+            <div class="viewer-main">
+              <div id="viewer-items" class="viewer-items" aria-label="Folder contents"></div>
+              <div id="viewer-editor" class="viewer-editor" hidden><label for="viewer-text" id="viewer-file-label">File</label><textarea id="viewer-text"></textarea></div>
+            </div>
+            <div class="local-drive" id="local-drive" hidden>
+              <div class="local-drive-toolbar"><button class="classic-button" id="local-drive-connect">Choose folder...</button><button class="classic-button" id="local-drive-reconnect" hidden>Reconnect</button><button class="classic-button" id="local-drive-forget" hidden>Forget drive</button><button class="classic-button" id="local-drive-up" disabled>Up</button><strong id="local-drive-path">No folder connected</strong></div>
+              <p>Changes here affect real files on your device. The simulated Terminal cannot access this drive.</p>
+              <div id="local-drive-items" class="viewer-items" aria-label="Local drive contents"></div>
+              <div class="statusbar" id="local-drive-status" role="status">Choose a folder to grant access.</div>
+            </div>
+          </div>
+          <form id="viewer-create" class="viewer-create"><label class="sr-only" for="viewer-name">New item name</label><input id="viewer-name" placeholder="New item name" maxlength="100"><select id="viewer-kind" aria-label="New item type"><option value="file">File</option><option value="directory">Folder</option></select><button class="classic-button" type="submit">Create</button><button class="classic-button" type="button" id="viewer-delete" disabled>Delete selected</button></form>
+          <div class="statusbar" id="viewer-status" role="status">Ready</div>
+          <div class="statusbar" id="file-sync-status" role="status">Checking file storage...</div>
+        </div>
+      </article>
+
+      <article class="window office-window" id="window-office" data-window="office" aria-label="Office folder window" hidden>
+        <div class="titlebar"><button class="window-close" aria-label="Close Office folder"></button><span>Office — File Viewer</span><button class="window-minimize" aria-label="Minimize Office folder"></button></div>
+        <div class="window-content files-content">
+          <div class="viewer-toolbar"><strong> / &nbsp; Home &nbsp; / &nbsp; Office</strong><span class="viewer-count">3 apps</span></div>
+          <div class="file-grid">
+            <button data-open="writer"><svg><use href="#icon-note"></use></svg><span>Writer</span></button>
+            <button data-open="sheet"><svg><use href="#icon-prefs"></use></svg><span>Spreadsheet</span></button>
+            <button data-open="slides"><svg><use href="#icon-computer"></use></svg><span>Slides</span></button>
+          </div>
+          <div class="statusbar">Independent retro-inspired office apps</div>
+        </div>
+      </article>
+      <article class="window writer-window" id="window-writer" data-window="writer" aria-label="Writer window" hidden>
+        <div class="titlebar"><button class="window-close" aria-label="Close Writer"></button><span>Writer — Document</span><button class="window-minimize" aria-label="Minimize Writer"></button></div>
+        <div class="window-content office-editor">
+          <div class="office-toolbar"><strong>Writer</strong><button class="classic-button" id="writer-download">Download .txt</button><span id="writer-status" role="status">Saved locally</span></div>
+          <label class="sr-only" for="writer-text">Document text</label><textarea id="writer-text" placeholder="Start writing…"></textarea>
+          <div class="statusbar" id="writer-count">0 words</div>
+        </div>
+      </article>
+      <article class="window sheet-window" id="window-sheet" data-window="sheet" aria-label="Spreadsheet window" hidden>
+        <div class="titlebar"><button class="window-close" aria-label="Close Spreadsheet"></button><span>Spreadsheet — Sheet 1</span><button class="window-minimize" aria-label="Minimize Spreadsheet"></button></div>
+        <div class="window-content office-editor">
+          <div class="office-toolbar"><strong>Spreadsheet</strong><span id="sheet-status" role="status">Saved locally</span></div>
+          <p class="office-hint">Enter values or formulas such as =A1+B1. Click a result to edit its formula.</p>
+          <div class="sheet-scroll"><table id="sheet-table" aria-label="Spreadsheet"></table></div>
+        </div>
+      </article>
+      <article class="window slides-window" id="window-slides" data-window="slides" aria-label="Slides window" hidden>
+        <div class="titlebar"><button class="window-close" aria-label="Close Slides"></button><span>Slides — Presentation</span><button class="window-minimize" aria-label="Minimize Slides"></button></div>
+        <div class="window-content office-editor slides-content">
+          <div class="office-toolbar"><strong>Slides</strong><button class="classic-button" id="slide-prev">Previous</button><span id="slide-counter"></span><button class="classic-button" id="slide-next">Next</button><button class="classic-button" id="slide-add">Add</button><button class="classic-button" id="slide-delete">Delete</button></div>
+          <label>Title <input id="slide-title"></label><label>Slide text <textarea id="slide-body"></textarea></label>
+          <div class="slide-preview"><strong id="slide-preview-title"></strong><p id="slide-preview-body"></p></div>
+          <div class="statusbar" id="slide-status" role="status">Saved locally</div>
+        </div>
+      </article>
+
+      <article class="window browser-window" id="window-browser" data-window="browser" aria-label="Web Browser window" hidden>
+        <div class="titlebar"><button class="window-close" aria-label="Close Web Browser"></button><span>Web Browser — NetSurfer</span><button class="window-minimize" aria-label="Minimize Web Browser"></button></div>
+        <div class="window-content browser-content">
+          <div class="browser-toolbar">
+            <button class="classic-button" id="browser-back" aria-label="Back" disabled>‹</button>
+            <button class="classic-button" id="browser-forward" aria-label="Forward" disabled>›</button>
+            <form id="browser-form"><label class="sr-only" for="browser-address">Website address</label><input id="browser-address" autocomplete="url" spellcheck="false"><button class="classic-button">Go</button></form>
+            <button class="classic-button" id="browser-external">Open in new tab</button>
+          </div>
+          <div class="browser-bookmarks" aria-label="Retro bookmarks">
+            <span>Bookmarks:</span>
+            <button data-site="retro/index.html">WebSpace</button>
+            <button data-site="retro/diary.html">Pixel Diary</button>
+            <button data-site="retro/radio.html">Cyber Radio</button>
+          </div>
+          <iframe id="browser-frame" title="Website content" sandbox="allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe>
+          <div class="browser-status" id="browser-status" role="status">Some sites block embedding; use Open in new tab if a page does not load.</div>
+        </div>
+      </article>
+
+      <article class="window music-window" id="window-music" data-window="music" aria-label="Music Player window" hidden>
+        <div class="titlebar"><button class="window-close" aria-label="Close Music Player"></button><span>Music Player — NeXT Jukebox</span><button class="window-minimize" aria-label="Minimize Music Player"></button></div>
+        <div class="window-content music-content">
+          <div class="music-header"><strong>NeXT JUKEBOX</strong><span>PERSONAL AUDIO / 2000</span></div>
+          <div class="music-connection"><button class="classic-button" id="music-connect">Connect Spotify</button><button class="classic-button" id="music-disconnect" hidden>Disconnect</button><button class="classic-button" id="music-transfer" disabled>Play on this desktop</button><span>Premium required</span></div>
+          <div class="music-now">
+            <img id="music-art" alt="" hidden>
+            <div class="music-track"><span>NOW PLAYING</span><strong id="music-title">Nothing playing</strong><span id="music-artist">Connect Spotify to begin.</span><a id="music-track-link" target="_blank" rel="noopener noreferrer" hidden>Open in Spotify ↗</a></div>
+          </div>
+          <div class="music-controls">
+            <button class="classic-button" id="music-previous" aria-label="Previous track" disabled>◀◀</button>
+            <button class="classic-button" id="music-toggle" aria-label="Play or pause" disabled>▶ / ❚❚</button>
+            <button class="classic-button" id="music-next" aria-label="Next track" disabled>▶▶</button>
+            <label>Volume <input id="music-volume" type="range" min="0" max="100" value="50" disabled></label>
+          </div>
+          <div class="music-progress"><span id="music-time">0:00 / 0:00</span><label class="sr-only" for="music-seek">Playback position</label><input id="music-seek" type="range" min="0" max="0" value="0" disabled><span id="music-device">No active Spotify device</span></div>
+          <div class="music-tabs" role="tablist" aria-label="Music library">
+            <button type="button" class="classic-button" id="music-search-tab" role="tab" aria-selected="true" aria-controls="music-search-panel">Search</button>
+            <button type="button" class="classic-button" id="music-playlists-tab" role="tab" aria-selected="false" aria-controls="music-playlists-panel" tabindex="-1">Playlists</button>
+          </div>
+          <div class="music-panel" id="music-search-panel" role="tabpanel" aria-labelledby="music-search-tab">
+            <form id="music-search"><label class="sr-only" for="music-query">Search Spotify</label><input id="music-query" placeholder="Search songs or artists" maxlength="200" disabled><button class="classic-button" disabled>Search</button></form>
+            <div id="music-results" class="music-results" aria-label="Search results"></div>
+          </div>
+          <div class="music-panel" id="music-playlists-panel" role="tabpanel" aria-labelledby="music-playlists-tab" hidden>
+            <div id="music-playlists" class="music-results" aria-label="Spotify playlists"></div>
+            <div class="music-pagination"><button type="button" class="classic-button" id="music-playlists-prev" disabled>Previous</button><span id="music-playlists-page"></span><button type="button" class="classic-button" id="music-playlists-next" disabled>Next</button><button type="button" class="classic-button" id="music-playlists-refresh" disabled>Refresh</button></div>
+          </div>
+          <div class="music-footer"><a href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer" aria-label="Open Spotify"><img src="https://developer-assets.spotifycdn.com/images/guidelines/design/full-logo-framed.svg" alt="Spotify" referrerpolicy="no-referrer"></a><span>Music provided by Spotify</span></div>
+          <div class="statusbar" id="music-status" role="status">Connect a Spotify Premium account to play music.</div>
+          <p class="music-privacy">Sign-in, search and playback requests go directly to Spotify; see its <a href="https://www.spotify.com/legal/privacy-policy/" target="_blank" rel="noopener noreferrer">privacy policy</a>. Tokens stay only in this tab's memory. Disconnect here and revoke access in <a href="https://www.spotify.com/account/apps/" target="_blank" rel="noopener noreferrer">Spotify account settings</a>. Closing or reloading this tab ends the session.</p>
+        </div>
+      </article>
+
+      <article class="window code-window" id="window-code" data-window="code" aria-label="Code Editor window" hidden>
+        <div class="titlebar"><button class="window-close" aria-label="Close Code Editor"></button><span>Code Editor — NeXT Code</span><button class="window-minimize" aria-label="Minimize Code Editor"></button></div>
+        <div class="window-content code-content">
+          <div class="code-toolbar"><strong>NeXT CODE</strong><button class="classic-button" id="code-new">New</button><button class="classic-button" id="code-open">Open file...</button><button class="classic-button" id="code-save">Save</button><button class="classic-button" id="code-save-as">Save as...</button><input id="code-file-input" type="file" hidden></div>
+          <div class="code-workbench"><aside class="code-sidebar"><strong>EXPLORER</strong><span>OPEN EDITOR</span><div id="code-explorer">Untitled</div><div class="code-tree-heading">WORKSPACE</div><div id="code-virtual-tree" class="code-tree" aria-label="Virtual workspace files"></div><div class="code-tree-heading">LOCAL FOLDER</div><button type="button" class="code-tree-control" id="code-open-folder">Open folder...</button><button type="button" class="code-tree-control" id="code-refresh-folder">Refresh folder</button><div id="code-local-tree" class="code-tree" aria-label="Local folder files"></div></aside>
+            <div class="code-main"><div class="code-tab" id="code-tab">Untitled</div><div class="code-edit-area"><pre id="code-lines" aria-hidden="true">1</pre><div class="code-buffer"><pre id="code-highlight" aria-hidden="true"></pre><label class="sr-only" for="code-text">Code editor</label><textarea id="code-text" spellcheck="false" wrap="off" placeholder="Open a file or start typing..."></textarea></div></div></div>
+          </div>
+          <div class="code-status"><span id="code-status" role="status">Ready. Local files stay on your device.</span><span id="code-position">Ln 1, Col 1</span></div>
+        </div>
+      </article>
+
+      <article class="window temple-window" id="window-templeos" data-window="templeos" aria-label="TempleOS window" hidden>
+        <div class="titlebar"><button class="window-close" aria-label="Close TempleOS"></button><span>TempleOS — Virtual Machine</span><button class="window-minimize" aria-label="Minimize TempleOS"></button></div>
+        <div class="window-content temple-content">
+          <div class="browser-toolbar temple-toolbar">
+            <button class="classic-button" id="temple-power">Power On</button>
+            <button class="classic-button" id="temple-mouse" disabled>Capture Mouse</button>
+            <button class="classic-button" id="temple-erase">Erase Disk…</button>
+          </div>
+          <div class="temple-screen" id="temple-screen" tabindex="0" aria-label="TempleOS screen. Click to type into the virtual machine."><div class="temple-text"></div><canvas style="display:none"></canvas></div>
+          <div class="browser-status temple-status" id="temple-status" role="status">Powered off. The first start downloads about 23 MB. Your hard disk is stored only in this browser.</div>
+        </div>
+      </article>
+
+      <article class="window notes-window" id="window-notes" data-window="notes" aria-label="Notes window" hidden>
+        <div class="titlebar"><button class="window-close" aria-label="Close Notes"></button><span>ReadMe.txt — Edit</span><button class="window-minimize" aria-label="Minimize Notes"></button></div>
+        <div class="window-content notes-content">
+          <div class="editor-toolbar"><span>File</span><span>Edit</span><span>Format</span><span class="save-state" id="save-state" role="status">Saved locally</span></div>
+          <label class="sr-only" for="note-text">Your note</label>
+          <textarea id="note-text" spellcheck="false">Welcome to the Workspace.
+
+This is a small, lovingly made homage to NeXTSTEP — the operating system that made the desktop feel like a place.
+
+Drag windows by their title bars. Right-click the desktop for the Workspace menu, or open apps from the dock. Try a few commands in Terminal.
+
+This page is yours to edit. Your note is saved in this browser.
+
+Enjoy your stay.</textarea>
+          <div class="statusbar">ReadMe.txt &nbsp; • &nbsp; Plain text</div>
+        </div>
+      </article>
+
+      <article class="window terminal-window" id="window-terminal" data-window="terminal" aria-label="Terminal window" hidden>
+        <div class="titlebar"><button class="window-close" aria-label="Close Terminal"></button><span>Terminal — shell</span><button class="window-minimize" aria-label="Minimize Terminal"></button></div>
+        <div class="window-content terminal-content">
+          <div class="terminal-scroller">
+            <div id="terminal-output" class="terminal-output" aria-live="polite"></div>
+            <form id="terminal-form" autocomplete="off"><label for="terminal-input">&gt;</label><input id="terminal-input" aria-label="Terminal command" spellcheck="false"></form>
+          </div>
+          <div id="vim-editor" class="vim-editor" hidden>
+            <div class="vim-text-area">
+              <pre id="vim-highlight" aria-hidden="true"></pre>
+              <textarea id="vim-buffer" aria-label="Vim text buffer" spellcheck="false" wrap="off" readonly></textarea>
+            </div>
+            <div id="vim-status" role="status"></div>
+            <form id="vim-command-form" autocomplete="off" hidden><label for="vim-command">:</label><input id="vim-command" aria-label="Vim command" spellcheck="false"></form>
+          </div>
+          <div id="btop" class="btop" hidden>
+            <canvas id="btop-screen" tabindex="0" role="img" aria-label="btop resource monitor. Up and Down select a process, Enter shows its window, k kills it, plus and minus change the update interval, q quits."></canvas>
+          </div>
+          <div class="terminal-sync-status" id="terminal-sync-status" role="status">Checking file storage...</div>
+        </div>
+      </article>
+
+      <article class="window prefs-window" id="window-preferences" data-window="preferences" aria-label="Preferences window" hidden>
+        <div class="titlebar"><button class="window-close" aria-label="Close Preferences"></button><span>Preferences</span><button class="window-minimize" aria-label="Minimize Preferences"></button></div>
+        <div class="window-content prefs-content"><h2>Local Settings</h2><p>Choose your workspace background.</p><div class="swatches" aria-label="Desktop background"><button data-background="wallpaper" class="swatch wallpaper" aria-label="Wallpaper" aria-pressed="true"></button><button data-background="slate" class="swatch slate" aria-label="Slate" aria-pressed="false"></button><button data-background="blue" class="swatch blue" aria-label="Blue" aria-pressed="false"></button><button data-background="olive" class="swatch olive" aria-label="Olive" aria-pressed="false"></button><button data-background="plum" class="swatch plum" aria-label="Plum" aria-pressed="false"></button></div><p>Window theme</p><div class="swatches theme-swatches" aria-label="Window theme"><button class="swatch theme-swatch theme-lavender" data-window-theme="lavender" aria-label="Lavender windows" aria-pressed="true"></button><button class="swatch theme-swatch theme-slate" data-window-theme="slate" aria-label="Slate windows" aria-pressed="false"></button><button class="swatch theme-swatch theme-ocean" data-window-theme="ocean" aria-label="Ocean windows" aria-pressed="false"></button><button class="swatch theme-swatch theme-rose" data-window-theme="rose" aria-label="Rose windows" aria-pressed="false"></button><button class="swatch theme-swatch theme-forest" data-window-theme="forest" aria-label="Forest windows" aria-pressed="false"></button></div><p><label for="window-motion">Window animations</label></p><select id="window-motion"><option value="always">Always animate</option><option value="system">Follow system motion preference</option><option value="off">Off</option></select><div class="rule"></div><p>Signed in as <strong class="current-account"></strong></p><button class="classic-button sign-out">Sign out</button><p class="prefs-footnote">Account files sync with the server. Guest files, notes, office drafts, and settings stay in this browser.</p><p id="prefs-account-status" role="status"></p></div>
+        <div class="settings-sync-controls" hidden>
+          <p id="settings-sync-status" role="status" aria-live="polite"></p>
+          <button class="classic-button" id="download-unsynced-settings">Download unsynced drafts</button>
+          <button class="classic-button" id="discard-unsynced-settings">Discard unsynced drafts</button>
+        </div>
+      </article>
+      <article class="window users-window" id="window-users" data-window="users" aria-label="Users and Groups window" hidden>
+        <div class="titlebar"><button class="window-close" aria-label="Close Users and Groups"></button><span>Users &amp; Groups</span><button class="window-minimize" aria-label="Minimize Users and Groups"></button></div>
+        <div class="window-content users-content">
+          <h2>Users &amp; Groups</h2><p>Groups: Administrators and Users</p>
+          <ul id="user-list" aria-label="Accounts"></ul>
+          <form id="user-form">
+            <label>Username <input name="newUsername" required maxlength="32" autocomplete="off"></label>
+            <label>Password <input name="newPassword" type="password" required minlength="8" maxlength="256" autocomplete="new-password"></label>
+            <label>Group <select name="role"><option value="user">Users</option><option value="admin">Administrators</option></select></label>
+            <button class="classic-button" type="submit">Add user</button>
+          </form>
+          <p id="users-status" role="status" aria-live="polite"></p>
+          <pre id="user-data" hidden></pre>
+        </div>
+      </article>
+      <article class="window system-window" id="window-system" data-window="system" aria-label="System Properties window" hidden>
+        <div class="titlebar"><button class="window-close" aria-label="Close System Properties"></button><span>System Properties</span><button class="window-minimize" aria-label="Minimize System Properties"></button></div>
+        <div class="window-content system-content">
+          <div class="system-heading"><svg><use href="#icon-computer"></use></svg><div><h2>NeXTstation</h2><p>System Properties</p></div></div>
+          <div class="system-details"><strong>System</strong><dl><dt>Operating system</dt><dd>NeXTSTEP 3.3</dd><dt>Model</dt><dd>NeXTstation (1990)</dd><dt>Processor</dt><dd>Motorola 68040, 25 MHz</dd><dt>Memory</dt><dd>8 MB</dd><dt>Display</dt><dd>1120 × 832</dd><dt>Signed in as</dt><dd class="current-account"></dd></dl></div>
+          <p class="system-note">These are historical simulated specifications, not the VM's actual hardware.</p>
+        </div>
+      </article>
+    </section>
+
+    <aside id="minimized-windows" class="minimized-windows" aria-label="Minimized windows" hidden></aside>
+    <aside class="dock" aria-label="Application dock">
+      <div class="dock-clock" title="Local time"><span id="clock">--:--</span><small id="date">---</small></div>
+      <button data-open="workspace" title="Workspace" aria-label="Open Workspace"><svg><use href="#icon-computer"></use></svg><span class="dock-indicator"></span></button>
+      <button data-open="files" title="File Viewer" aria-label="Open File Viewer"><svg><use href="#icon-folder"></use></svg><span class="dock-indicator"></span></button>
+      <button data-open="terminal" title="Terminal" aria-label="Open Terminal"><svg><use href="#icon-terminal"></use></svg><span class="dock-indicator"></span></button>
+      <button data-open="browser" title="Web Browser" aria-label="Open Web Browser"><svg><use href="#icon-browser"></use></svg><span class="dock-indicator"></span></button>
+      <button data-open="music" title="Music Player" aria-label="Open Music Player"><svg><use href="#icon-music"></use></svg><span class="dock-indicator"></span></button>
+      <button data-open="code" title="Code Editor" aria-label="Open Code Editor"><svg><use href="#icon-code"></use></svg><span class="dock-indicator"></span></button>
+      <button data-open="templeos" title="TempleOS" aria-label="Open TempleOS"><svg><use href="#icon-temple"></use></svg><span class="dock-indicator"></span></button>
+      <button data-open="notes" title="Edit" aria-label="Open Notes"><svg><use href="#icon-note"></use></svg><span class="dock-indicator"></span></button>
+      <button data-open="preferences" title="Preferences" aria-label="Open Preferences"><svg><use href="#icon-prefs"></use></svg><span class="dock-indicator"></span></button>
+      <div class="dock-brand">N<span>e</span>X<span>T</span></div>
+    </aside>
+    <div class="desktop-footnote">A web-based homage to NeXTSTEP <span>·</span> Not affiliated with NeXT or Apple</div>
+    <div class="sr-only" id="account-status" role="status"></div>
+  </main>
+</body>
+</html>

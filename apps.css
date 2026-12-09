@@ -1,0 +1,27 @@
+.menu { z-index: 40; max-height: calc(100dvh - 45px); overflow-y: auto; }
+.extra-window { top: 80px; left: max(20px, calc(50% - 300px)); width: min(600px, calc(100vw - 90px)); height: min(500px, calc(100dvh - 100px)); }
+.extra-content { background: #e8e4de; padding: 10px; font-size: 12px; }
+.extra-content p { line-height: 1.4; }
+.app-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-bottom: 8px; }
+.app-toolbar label { display: flex; align-items: center; gap: 4px; }
+.app-toolbar input:not([type="color"]), .app-toolbar select { min-width: 0; padding: 4px; }
+.app-list { overflow: auto; max-height: 210px; background: #fff; border: 1px solid #777; }
+.app-list > * { display: block; padding: 6px; border-bottom: 1px solid #ddd; }
+#paint-canvas { display: block; width: min(100%, 640px); aspect-ratio: 8 / 5; height: auto; image-rendering: pixelated; touch-action: none; background: #fff; border: 1px solid #555; cursor: crosshair; }
+#media-preview img, #media-preview video { max-width: 100%; max-height: 200px; }
+.chat-messages { height: 260px; overflow-y: auto; border: 1px solid #777; background: #fff; padding: 6px; overflow-wrap: anywhere; }
+.chat-messages p { margin: 4px 0; }
+#chat-input { flex: 1; }
+.sticky-note { position: absolute; z-index: 25; width: 180px; height: 160px; background: #fff3a6; box-shadow: 3px 4px #0005; pointer-events: auto; }
+.sticky-note header { display: flex; justify-content: space-between; background: #dacb73; cursor: move; touch-action: none; padding: 4px; }
+.sticky-note textarea { display: block; width: 100%; height: calc(100% - 28px); border: 0; padding: 8px; resize: none; background: transparent; }
+.arcade-board { display: grid; width: fit-content; grid-template-columns: repeat(9, 28px); }
+.arcade-board button { width: 28px; height: 28px; padding: 0; }
+#arcade-game canvas { max-width: 100%; image-rendering: pixelated; border: 1px solid #555; }
+.desktop[data-icon-style="mono"] .desktop-icon svg, .desktop[data-icon-style="mono"] .dock svg { filter: grayscale(1); }
+.projects-board { display: grid; grid-template-columns: repeat(3, minmax(140px, 1fr)); gap: 6px; overflow: auto; }
+.projects-column { min-width: 0; background: #d3cec6; padding: 6px; }
+.projects-column h3 { margin: 0 0 6px; }
+.projects-issue { background: white; border: 1px solid #888; margin-bottom: 6px; padding: 6px; overflow-wrap: anywhere; }
+.projects-issue p { margin: 4px 0; white-space: pre-wrap; }
+.projects-issue select, .projects-issue button { max-width: 100%; margin: 2px 3px 0 0; }
