@@ -1,12 +1,58 @@
 # NeXTstep on the web
 
-A small, self-contained, browser-based desktop inspired by NeXTSTEP, the Workspace Manager, and a touch of early-2000s anime nostalgia. NeXTSTEP originated in 1989; this is an independent homage, not an official product.
+A browser-based desktop inspired by NeXTSTEP and the Workspace Manager, with a touch of early-2000s anime nostalgia. Explore a virtual filesystem, use a Unix-style terminal, write code, and run TempleOS in an emulator.
 
-Install the browser compiler dependencies with `npm ci --ignore-scripts` and the Python dependencies with `pip install -r requirements.txt`, then run `server.py` with Python 3; a static file server alone cannot provide login or account management. The server listens on `127.0.0.1:18765` by default. For local development, set `NEXTSTEP_ORIGIN` to the exact browser origin, such as `http://127.0.0.1:18765`. To initialize a new account store, run `server.py --init-admin` and provide the initial admin password on standard input.
+**[Open the desktop](https://nextstep.krumpy.xyz/)** · [Getting started](#getting-started) · [Terminal and compilers](#terminal-and-compilers) · [Applications](#applications) · [Deployment](#deployment)
+
+This is an independent homage, not an official NeXT or Apple product. It simulates a desktop in the browser; it is not NeXTSTEP itself.
+
+## Highlights
+
+- **A desktop to explore:** movable windows, a dock, File Viewer, themes, and a shared virtual filesystem.
+- **A Unix-style terminal:** file commands, pipes, `grep`, `tree`, `history`, a lightweight Vim-style editor, and a browser resource monitor.
+- **In-browser compilers:** compile C to WebAssembly with `cc`, or use [K](https://github.com/Krumpy1337/k) to emit x86-64 assembly.
+- **TempleOS:** boot the stock TempleOS 5.03 ISO in a browser-based x86-64 emulator with a persistent virtual disk.
+- **Everyday apps:** Code Editor, Project Tracker, office tools, Pixel Paint, games, music, chat, and more.
+- **Account workspaces:** virtual files sync for signed-in accounts; guest files stay in the browser.
+
+## Getting started
+
+You need Python 3, Node.js and npm. From the project directory, install the dependencies:
+
+```sh
+npm ci --ignore-scripts
+python -m pip install -r requirements.txt
+```
+
+Set the origin and start the application server. In PowerShell:
+
+```powershell
+$env:NEXTSTEP_ORIGIN = 'http://127.0.0.1:18765'
+python server.py
+```
+
+In a POSIX shell:
+
+```sh
+export NEXTSTEP_ORIGIN='http://127.0.0.1:18765'
+python server.py
+```
+
+Open [http://127.0.0.1:18765](http://127.0.0.1:18765) and select **Continue as guest**. A static file server alone cannot provide login or account management. To initialize a new account store, run `python server.py --init-admin` and provide the initial admin password on standard input. Discord and Spotify integrations require separate configuration described below.
+
+Run the server tests with:
+
+```sh
+python -m unittest discover -s tests -p test_server.py
+```
+
+## Using the desktop
 
 The Workspace button opens the application menu. Right-click the desktop or items and empty space in File Viewer for context menus: create or delete virtual files, open items, or open Terminal in a virtual folder. Desktop-created items appear in the Desktop folder in File Viewer; they are not files on your device. Open applications from the Workspace menu, the dock, or the desktop icons. Drag windows by their title bars, resize them from the bottom-right corner, or use their title-bar buttons to close or minimize them. Windows can cover the dock and workspace button. Minimized windows appear along the bottom; select one to restore it. Closing does not add a minimized item. Each window has File and Window menus; Save is available for editable documents and Ctrl+S also saves. Preferences lets you choose the supplied wallpaper or a solid background and a window color theme. System Properties displays simulated historical specifications, not the VM's real hardware.
 
 Window animations are on by default, including when the system requests reduced motion. In Preferences, set **Window animations** to **Follow system motion preference** or **Off** to reduce motion.
+
+## Terminal and compilers
 
 The terminal shows a simulated NeXTstation and runs a small Unix-style command set against a virtual filesystem. Account files are cached in the browser and synced to the server; guest files stay in the browser. The prompt shows the current user, simulated computer, and directory. Type `help` for the supported commands; `>` and `>>` write virtual files, Tab completes commands and virtual paths, and the up/down arrows recall commands. `history` lists this session's commands. `tree [-a] [path]` shows virtual files and folders; `grep [-invF] pattern [files...]` searches files or piped input using JavaScript regular expressions (`-F` matches literal text). Text commands can be piped and redirected, for example `ls | grep -F .txt > matches.txt`; interactive apps, filesystem-changing commands, `cc`, `k`, and compiled programs cannot use pipes. ANSI text colors are supported; try `echo -e '\e[35mHello\e[0m'`. Command chaining, input redirection, permissions, and a real shell are not implemented. The virtual filesystem is shared with File Viewer, but separate from Notes. File copy and move refuse to overwrite existing files.
 
@@ -20,11 +66,15 @@ The compiler uses [browsercc](https://github.com/BertalanD/browsercc) (MIT) and 
 
 `k` runs the [K compiler](https://github.com/Krumpy1337/k) in a browser worker. Use `k check hello.k`, `k emit hello.k`, or `k compile hello.k hello.s x86_64-krumpyos`; `lex` and `parse` are also available. Compile supports multiple source files and `-o output.s`. The default target is `x86_64-unknown-linux-gnu`; `aarch64-krumpyos` is reserved upstream and reports an error. The output is x86-64 assembly, not a WASI executable, and cannot be run by `./program` or booted as KrumpyOS here. K has no access to the host filesystem or network; sources and output use the virtual filesystem. Ctrl+C cancels compilation, which times out after 120 seconds, and diagnostics are limited to 1 MiB. The bundled `k.wasm` was built from K revision `0ff4e694052d60a099636a654eb3f34781caeefa` with Rust 1.98.1 using `cargo build --release --target wasm32-wasip1`. Its upstream Cargo manifest declares MIT licensing; see [K-NOTICE.txt](K-NOTICE.txt).
 
+## TempleOS
+
 **TempleOS** runs the stock TempleOS 5.03 ISO in the [v64](https://github.com/speedyHKjournalist/v64) x86-64 emulator, entirely in your browser. Open it from the Workspace menu, the dock, or `open templeos` in Terminal, then select **Power On**; the first start downloads about 23 MB. Click the screen to type into TempleOS; keystrokes go to the VM only while its screen is focused. **Capture Mouse** locks the pointer to the VM; press Escape to release it. A new disk starts the live CD: answer `y` to install TempleOS, `y` for a virtual machine, then press Enter to accept the defaults. After installation, choose `1` (Drive C) at the TempleOS boot loader. Some steps take a few minutes.
 
 The 128 MiB TempleOS hard disk is stored in the browser's private origin storage (OPFS), separately for each account and for guests in that browser. It is not uploaded or synced and does not count against account file storage; clearing site data deletes it. Writes are saved about a second after they happen, and **Shut Down**, closing the window, and signing out save and stop the VM. Minimizing keeps it running. The disk can be open in only one tab at a time. **Erase Disk…** deletes the disk while the VM is off. TempleOS has no network or sound card here; it needs a browser with OPFS and module workers and has been tested in Chromium-based browsers.
 
 The TempleOS assets are in `temple/`; see [temple/NOTICE.txt](temple/NOTICE.txt). TempleOS is in the public domain. v64 is BSD-2-Clause (with MIT floppy-controller code). The SeaBIOS firmware is LGPL-3.0; its license texts, build configuration, and corresponding source are in `temple/licenses` and are served with the site.
+
+## Applications
 
 The Web Browser includes original retro-themed bookmarks and attempts to display HTTP(S) addresses in a sandboxed frame. Many websites prohibit embedding, and insecure HTTP pages may be blocked on HTTPS; use **Open in new tab** when that happens. Its back and forward buttons track addresses entered or selected using the browser's own controls.
 
@@ -40,6 +90,8 @@ The Workspace menu includes **Pixel Paint** (draw, save a PNG to the virtual Des
 
 Retro Chat is a public room: guests can read, and signed-in accounts can post. Administrators can delete messages. Messages are hidden after 30 days and deleted on startup or by the hourly cleanup while the server is running; deleting an account also deletes its messages. The latest 100 messages are shown. Messages are visible to other visitors and server operators and are not end-to-end encrypted.
 
+## Accounts and storage
+
 Visitors can enter as a guest, with an existing password account, or with Discord. Discord accounts are standard users identified by their immutable Discord ID; guest data is not transferred. Administrators can add accounts, inspect account files and settings, and delete standard users and their server data in **Users & Groups**. Administrator accounts cannot be deleted there. Passwords are hashed on the server. Account virtual files sync automatically across devices and are stored in the account database, not as host filesystem files. The File Viewer shows sync errors; retry occurs periodically. Signing out waits for sync. Existing browser files are uploaded when the account has no server copy. If both copies differ, the server copy is kept and the entire local tree is preserved in a dated **Recovered files** folder in Home. A single sync request is limited to 2 MiB. File sync requires a browser supporting Web Locks; without it files stay local and an error is displayed.
 
 Discord accounts also sync notes, office drafts, background, window theme and animation settings, as well as calendar entries, sticky notes, arcade scores and Theme Studio settings. If another device changes the same item, the server version is not overwritten; the local draft stays in this browser and Preferences offers a download before it is discarded. Unsynced drafts from closed tabs likewise remain available for download in that browser. Password accounts keep these settings browser-local. Guest data is shared by guests using the same browser. These data are not end-to-end encrypted; the VM administrator and people with access to the browser or account database can read them.
@@ -51,6 +103,8 @@ Discord usernames appear in account labels, Users & Groups, and the terminal. Th
 At `krumpy.xyz`, visitors enter automatically as guests and the Web Browser opens the portfolio at `portfolio.krumpy.xyz`. Cloudflare redirects `www.krumpy.xyz` to `https://krumpy.xyz` and HTTP requests for `krumpy.xyz` to HTTPS, preserving the path and query string. Use Sign out in Preferences to reach account sign-in. The existing `nextstep.krumpy.xyz` desktop retains its original login and welcome screen. Browser-local data, including TempleOS disks, is separate for each hostname.
 
 When the portfolio is open in the Web Browser, it follows the workspace window theme selected in Preferences. Direct visits to the portfolio use the blue theme; other websites are not themed.
+
+## Spotify integration
 
 **Music Player** connects a Spotify Premium account using Spotify's Web Playback SDK and authorization code flow with PKCE. It periodically displays and controls playback on the active Spotify Connect device, and offers track search and paginated playlists. Search results and playlists play on the active device; if none is active, they use **NeXT Jukebox** when available. Choose **Play on this desktop** to transfer playback here. Spotify may not report every device or allow every action, and changes can take a few seconds to appear. Playback continues when the window is minimized or closed; disconnect or close the tab to stop the desktop player. Mobile browsers may require a tap before audio plays.
 
