@@ -4,12 +4,12 @@ body { margin: 0; overflow: hidden; }
 button, input, textarea { font: inherit; }
 button { cursor: pointer; }
 .icon-library, .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.desktop { --desktop-color: #696872; --title-top: #665965; --title-bottom: #211d27; --window-surface: #aaa; --window-accent: #d3bec7; position: relative; width: 100vw; height: 100dvh; min-height: 480px; overflow: hidden; background: var(--desktop-color) url("wallpaper.png") center / cover no-repeat; }
+.desktop { --desktop-color: #696872; --desktop-image: url("wallpapers/wallpaper.png"); --title-top: #665965; --title-bottom: #211d27; --window-surface: #aaa; --window-accent: #d3bec7; position: relative; width: 100vw; height: 100dvh; min-height: 480px; overflow: hidden; background: var(--desktop-color) var(--desktop-image) center / cover no-repeat; }
 .desktop[data-window-theme="slate"] { --title-top: #666; --title-bottom: #181818; --window-surface: #aaa; --window-accent: #bbb; }
 .desktop[data-window-theme="ocean"] { --title-top: #486879; --title-bottom: #1c303e; --window-surface: #aab8bf; --window-accent: #bfd2dc; }
 .desktop[data-window-theme="rose"] { --title-top: #956978; --title-bottom: #472d39; --window-surface: #c1aab2; --window-accent: #e3c3cf; }
 .desktop[data-window-theme="forest"] { --title-top: #60755c; --title-bottom: #28392b; --window-surface: #afb9aa; --window-accent: #c9d8c0; }
-.desktop:not([data-background="wallpaper"]) { background-color: var(--desktop-color); background-image: radial-gradient(circle at 20% 18%, #f6c6d21c 1px, transparent 2px), radial-gradient(circle at 65% 60%, #fff8dc14 1px, transparent 2px), repeating-linear-gradient(45deg, #0000000a 0, #0000000a 1px, transparent 1px, transparent 3px); background-size: 87px 87px, 113px 113px, auto; background-repeat: repeat; }
+.desktop[data-background="slate"], .desktop[data-background="blue"], .desktop[data-background="olive"], .desktop[data-background="plum"] { background-image: none; }
 .desktop[data-background="blue"] { --desktop-color: #50636a; }
 .desktop[data-background="olive"] { --desktop-color: #6b6b5b; }
 .desktop[data-background="plum"] { --desktop-color: #6b5f67; }
@@ -203,10 +203,12 @@ button { cursor: pointer; }
 .prefs-content { background: #ddd; padding: 18px; }
 .prefs-content h2 { font-size: 15px; margin: 0; }
 .prefs-content p { font-size: 12px; color: #555; }
-.swatches { display: flex; gap: 9px; margin-top: 20px; }
+.swatches { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 8px; }
 .swatch { width: 43px; height: 35px; border: 3px solid #ddd; outline: 1px solid #777; }
 .swatch[aria-pressed="true"] { outline: 2px solid #222; }
-.wallpaper { background: #9eb4ce url("wallpaper.png") center / cover; } .slate { background: #696872; } .blue { background: #50636a; } .olive { background: #6b6b5b; } .plum { background: #6b5f67; }
+.wallpaper { background: #9eb4ce url("wallpapers/wallpaper.png") center / cover; } .slate { background: #696872; } .blue { background: #50636a; } .olive { background: #6b6b5b; } .plum { background: #6b5f67; }
+.wallpaper-swatches { max-height: 180px; overflow-y: auto; padding: 3px; }
+.wallpaper-swatches .swatch { width: 76px; height: 54px; flex-shrink: 0; background-position: center; background-size: cover; }
 .theme-swatches { margin-top: 8px; }
 .theme-lavender { background: #665965; } .theme-slate { background: #444; } .theme-ocean { background: #486879; } .theme-rose { background: #956978; } .theme-forest { background: #60755c; }
 .prefs-footnote { font-size: 10px !important; }
@@ -266,6 +268,8 @@ button { cursor: pointer; }
 .browser-status { padding: 4px 6px; font-size: 10px; }
 .temple-window { width: min(700px, calc(100vw - 110px)); height: min(600px, calc(100dvh - 40px)); left: 12%; top: 4%; }
 .temple-content { display: flex; flex-direction: column; overflow: hidden; background: #bbb; }
+#window-windowsxp .temple-toolbar { flex-wrap: wrap; align-items: center; }
+#xp-iso { max-width: 220px; min-width: 0; font-size: 10px; }
 .temple-screen { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: auto; margin: 0 5px; background: #000; border: 2px solid; border-color: #555 #eee #eee #555; outline: none; cursor: default; }
 .temple-screen:focus-visible { border-color: #ffd400; }
 .temple-text { white-space: pre; font: 14px monospace; line-height: 14px; color: #ccc; }

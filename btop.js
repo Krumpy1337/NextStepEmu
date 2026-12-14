@@ -15,7 +15,7 @@
   };
   const programs = {
     workspace: 'Welcome', files: 'FileViewer', office: 'Office', writer: 'Writer', sheet: 'Spreadsheet', slides: 'Slides',
-    browser: 'WebBrowser', templeos: 'TempleOS', notes: 'Notes', terminal: 'Terminal', preferences: 'Preferences',
+    browser: 'WebBrowser', templeos: 'TempleOS', windowsxp: 'WindowsXP', notes: 'Notes', terminal: 'Terminal', preferences: 'Preferences',
     users: 'UserManager', system: 'SystemInfo'
   };
   const systemProcesses = [[1, 'mach_init', 'root'], [2, 'kern_loader', 'root'], [18, 'syslogd', 'root'], [23, 'nmserver', 'root'],
@@ -29,6 +29,7 @@
   let pidCounter = 240;
   let shellPid = null;
   let templePid = null;
+  let xpPid = null;
   let session = null;
 
   function nextPid() {
@@ -183,6 +184,13 @@
       list.push({ pid: templePid, name: 'v86-cpu', user, state: templeState === 'running' ? 'R' : 'D', window: 'TempleOS — Virtual Machine',
         kind: 'temple', app: document.getElementById('window-templeos') });
     }
+    const xpState = window.windowsXpState ? window.windowsXpState() : 'off';
+    if (xpState === 'off') xpPid = null;
+    else {
+      xpPid ??= nextPid();
+      list.push({ pid: xpPid, name: 'v86-cpu', user, state: xpState === 'running' ? 'R' : 'D', window: 'Windows XP — Virtual Machine',
+        kind: 'windowsxp', app: document.getElementById('window-windowsxp') });
+    }
     return list.sort((a, b) => a.pid - b.pid);
   }
 
@@ -199,11 +207,15 @@
     } else if (process.kind === 'temple') {
       setMessage(`Sent SIGTERM to v86-cpu (${process.pid})`);
       window.templeShutdown?.();
+    } else if (process.kind === 'windowsxp') {
+      setMessage(`Sent SIGTERM to v86-cpu (${process.pid})`);
+      window.windowsXpShutdown?.().catch(error => console.error('Windows XP shutdown failed:', error));
     } else if (process.app.dataset.window === 'terminal') {
       stop();
       window.workspaceWindows.close(process.app);
     } else {
       if (process.app.dataset.window === 'templeos') window.templeShutdown?.();
+      if (process.app.dataset.window === 'windowsxp') window.windowsXpShutdown?.().catch(error => console.error('Windows XP shutdown failed:', error));
       window.workspaceWindows.close(process.app);
       setMessage(`Sent SIGTERM to ${process.name} (${process.pid})`);
     }

@@ -134,12 +134,13 @@
       $('studio-status').textContent = `Interface sound unavailable: ${error.message}`;
     }
   });
-  document.querySelectorAll('.swatch').forEach(button => button.addEventListener('click', () => {
+  desktop.addEventListener('workspace-background-change', () => {
     if (!studio) return;
     delete studio.wallpaper;
+    delete studio.desktop;
     applyStudio();
     save('nextstep-studio', studio, 'studio-status');
-  }));
+  });
   document.querySelectorAll('.theme-swatch').forEach(button => button.addEventListener('click', () => {
     if (!studio) return;
     delete studio.title;

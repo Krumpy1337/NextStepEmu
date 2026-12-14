@@ -174,6 +174,7 @@ const workspaceStorage = {
     button.disabled = true;
     try {
       if (window.templeShutdown) await window.templeShutdown();
+      if (window.windowsXpShutdown) await window.windowsXpShutdown();
       if (current.role !== 'guest') {
         do {
           if (!await window.syncWorkspaceFiles()) throw new Error('Files could not be synced. Reconnect and try again.');

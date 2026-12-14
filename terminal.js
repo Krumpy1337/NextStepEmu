@@ -440,8 +440,8 @@
       }
       case 'open': {
         requireCount(args, 1);
-        const apps = { workspace: 'workspace', files: 'files', notes: 'notes', readme: 'notes', terminal: 'terminal', browser: 'browser', preferences: 'preferences', templeos: 'templeos' };
-        if (!Object.hasOwn(apps, args[0])) throw new ShellError('usage: open workspace | files | notes | terminal | browser | preferences | templeos');
+        const apps = { workspace: 'workspace', files: 'files', notes: 'notes', readme: 'notes', terminal: 'terminal', browser: 'browser', preferences: 'preferences', templeos: 'templeos', windowsxp: 'windowsxp' };
+        if (!Object.hasOwn(apps, args[0])) throw new ShellError('usage: open workspace | files | notes | terminal | browser | preferences | templeos | windowsxp');
         openWindow(apps[args[0]]);
         return '';
       }

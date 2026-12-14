@@ -9,7 +9,7 @@ import unittest
 from contextlib import closing
 from pathlib import Path
 from unittest import mock
-from urllib.parse import parse_qs, urlencode, urlsplit
+from urllib.parse import parse_qs, quote, urlencode, urlsplit
 
 from cryptography.fernet import Fernet
 
@@ -91,6 +91,43 @@ class ServerTests(unittest.TestCase):
             )
             self.assertEqual(headers["Content-Type"], content_type)
 
+    def test_wallpapers_are_discovered_dynamically_and_served(self):
+        folder = server.ROOT / "wallpapers"
+        folder.mkdir()
+        names = ("Beach view.JPG", "night (sky)'s #1.png", "zebra.webp")
+        for name in names:
+            (folder / name).write_bytes(b"image")
+        (folder / "private.txt").write_text("private", encoding="utf-8")
+        (folder / "nested.png").mkdir()
+        status, headers, body = self.request("GET", "/api/wallpapers")
+        self.assertEqual(status, 200)
+        self.assertEqual(headers["Cache-Control"], "no-store")
+        images = json.loads(body)["wallpapers"]
+        self.assertEqual(images, [
+            {"name": Path(name).stem, "url": "/wallpapers/" + quote(name, safe="")}
+            for name in names
+        ])
+        for image, content_type in zip(images, ("image/jpeg", "image/png", "image/webp")):
+            status, headers, body = self.request("GET", image["url"])
+            self.assertEqual((status, body), (200, b"image"))
+            self.assertEqual(headers["Content-Type"], content_type)
+        (folder / "added.gif").write_bytes(b"new")
+        self.assertEqual(len(json.loads(self.request("GET", "/api/wallpapers")[2])["wallpapers"]), 4)
+        (folder / names[0]).unlink()
+        self.assertEqual(self.request("GET", images[0]["url"])[0], 404)
+        for path in ("/wallpapers/private.txt", "/wallpapers/nested.png", "/wallpapers/%2e%2e%2f.env",
+                     "/wallpapers/../.env", "/wallpapers/%2e%2e%5c.env"):
+            self.assertEqual(self.request("GET", path)[0], 404)
+
+    def test_wallpaper_empty_folder_and_read_errors(self):
+        self.assertEqual(json.loads(self.request("GET", "/api/wallpapers")[2]), {"wallpapers": []})
+        (server.ROOT / "wallpapers").mkdir()
+        self.assertEqual(json.loads(self.request("GET", "/api/wallpapers")[2]), {"wallpapers": []})
+        with mock.patch.object(server, "wallpaper_files", side_effect=PermissionError("denied")):
+            status, _, body = self.request("GET", "/api/wallpapers")
+        self.assertEqual(status, 500)
+        self.assertIn("error", json.loads(body))
+
     def test_chat_authorization_retention_and_admin_moderation(self):
         guest = self.login({"guest": True})
         admin = self.login({"username": "admin", "password": "test-password"})
@@ -150,6 +187,13 @@ class ServerTests(unittest.TestCase):
         for name in ("code-editor.js", "local-drive.js"):
             (server.ROOT / name).write_text("public asset", encoding="utf-8")
             self.assertEqual(self.request("GET", f"/{name}")[0], 200)
+
+    def test_windows_xp_asset_is_public(self):
+        (server.ROOT / "windows-xp.js").write_text("public asset", encoding="utf-8")
+        self.assertEqual(self.request("GET", "/windows-xp.js")[0], 200)
+        (server.ROOT / "winxp").mkdir()
+        (server.ROOT / "winxp" / "installer.iso").write_bytes(b"private")
+        self.assertEqual(self.request("GET", "/winxp/installer.iso")[0], 404)
 
     def test_admin_can_create_users_with_csrf(self):
         self.assertEqual(self.request("POST", "/api/login", {"username": "admin", "password": "wrong"})[0], 401)

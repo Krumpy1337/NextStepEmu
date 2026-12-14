@@ -12,6 +12,7 @@ This is an independent homage, not an official NeXT or Apple product. It simulat
 - **A Unix-style terminal:** file commands, pipes, `grep`, `tree`, `history`, a lightweight Vim-style editor, and a browser resource monitor.
 - **In-browser compilers:** compile C to WebAssembly with `cc`, or use [K](https://github.com/Krumpy1337/k) to emit x86-64 assembly.
 - **TempleOS:** boot the stock TempleOS 5.03 ISO in a browser-based x86-64 emulator with a persistent virtual disk.
+- **Windows XP:** use your own licensed installation ISO in a separate, offline browser VM.
 - **Everyday apps:** Code Editor, Project Tracker, office tools, Pixel Paint, games, music, chat, and more.
 - **Account workspaces:** virtual files sync for signed-in accounts; guest files stay in the browser.
 
@@ -52,6 +53,8 @@ The Workspace button opens the application menu. Right-click the desktop or item
 
 Window animations are on by default, including when the system requests reduced motion. In Preferences, set **Window animations** to **Follow system motion preference** or **Off** to reduce motion.
 
+Preferences separates **Solid colors** from **Images**. Add PNG, JPG/JPEG, GIF, WebP, AVIF, BMP, or ICO pictures directly to `wallpapers/`; the server discovers them automatically without a manifest or restart. Select **Refresh images** (or reload the desktop) to pick up added or removed pictures. Image choices have thumbnail previews and remember your selection using the existing background settings. Choosing a background replaces a Pixel Paint wallpaper and any Theme Studio desktop color override. Files in this folder are public; subfolders, symbolic links, and other file types are not listed or served.
+
 ## Terminal and compilers
 
 The terminal shows a simulated NeXTstation and runs a small Unix-style command set against a virtual filesystem. Account files are cached in the browser and synced to the server; guest files stay in the browser. The prompt shows the current user, simulated computer, and directory. Type `help` for the supported commands; `>` and `>>` write virtual files, Tab completes commands and virtual paths, and the up/down arrows recall commands. `history` lists this session's commands. `tree [-a] [path]` shows virtual files and folders; `grep [-invF] pattern [files...]` searches files or piped input using JavaScript regular expressions (`-F` matches literal text). Text commands can be piped and redirected, for example `ls | grep -F .txt > matches.txt`; interactive apps, filesystem-changing commands, `cc`, `k`, and compiled programs cannot use pipes. ANSI text colors are supported; try `echo -e '\e[35mHello\e[0m'`. Command chaining, input redirection, permissions, and a real shell are not implemented. The virtual filesystem is shared with File Viewer, but separate from Notes. File copy and move refuse to overwrite existing files.
@@ -73,6 +76,12 @@ The compiler uses [browsercc](https://github.com/BertalanD/browsercc) (MIT) and 
 The 128 MiB TempleOS hard disk is stored in the browser's private origin storage (OPFS), separately for each account and for guests in that browser. It is not uploaded or synced and does not count against account file storage; clearing site data deletes it. Writes are saved about a second after they happen, and **Shut Down**, closing the window, and signing out save and stop the VM. Minimizing keeps it running. The disk can be open in only one tab at a time. **Erase Disk…** deletes the disk while the VM is off. TempleOS has no network or sound card here; it needs a browser with OPFS and module workers and has been tested in Chromium-based browsers.
 
 The TempleOS assets are in `temple/`; see [temple/NOTICE.txt](temple/NOTICE.txt). TempleOS is in the public domain. v64 is BSD-2-Clause (with MIT floppy-controller code). The SeaBIOS firmware is LGPL-3.0; its license texts, build configuration, and corresponding source are in `temple/licenses` and are served with the site.
+
+## Windows XP
+
+The **Windows XP** app uses the same browser-based v64 emulator. Open it from the Workspace menu, the dock, or `open windowsxp` in Terminal. Bring your own licensed, bootable 32-bit Windows XP installation ISO and product key; neither is included. Select the ISO using the file picker (for example, from your local `winxp` folder) and power on to run Setup on a new 4 GiB virtual disk. During Setup's reboots, do not press a key at the CD boot prompt; after installation, power off and use **Eject ISO** to boot the hard disk directly. The ISO is read locally and must be selected again after reloading the page.
+
+Click the screen to send keyboard input; **Capture Mouse** locks the pointer (Escape releases it). Shut Windows down from its Start menu before using **Power Off**, closing the window, or signing out: these controls stop the VM, not a graceful Windows shutdown. Minimizing keeps the VM running. The disk is stored locally in browser OPFS, separately from TempleOS and per account (guests share a guest disk on the same browser). It is not synced or backed up; clearing site data or **Erase Disk…** deletes it. Only one tab can use the disk at a time. Allow at least 4 GiB of browser storage and use a Chromium-based browser with OPFS and module workers. The VM has no network or sound. XP is obsolete; keep it offline. Installation speed and compatibility depend on the image and emulator; a full XP installation has not been verified by this project.
 
 ## Applications
 
@@ -118,7 +127,7 @@ The `.env` file contains deployment credentials and is excluded from Git. Never 
 
 The VM serves the website files from `~/nextstep-auth-site` on `127.0.0.1:18765`, using `~/nextstep-server/server.py`. The `nextstep-site` and `nextstep-tunnel` systemd services start the application server and Cloudflare connector at boot. The public hostname is `nextstep.krumpy.xyz`; its remotely managed Cloudflare tunnel is `nextstep-web`.
 
-After editing the site, upload the public HTML, CSS, JavaScript, images, `k.wasm`, `K-NOTICE.txt`, `retro` and `temple` directories, and the compiler's pinned `node_modules/browsercc/dist` and `node_modules/@bjorn3/browser_wasi_shim/dist` assets to `~/nextstep-auth-site` on the VM. The server program belongs outside that directory. Restart `nextstep-site` after changing `server.py`; static asset changes do not require a restart. Do not upload `.env` or the project directory itself.
+After editing the site, upload the public HTML, CSS, JavaScript, images, `k.wasm`, `K-NOTICE.txt`, `wallpapers`, `retro` and `temple` directories, and the compiler's pinned `node_modules/browsercc/dist` and `node_modules/@bjorn3/browser_wasi_shim/dist` assets to `~/nextstep-auth-site` on the VM. The server program belongs outside that directory. Restart `nextstep-site` after changing `server.py`; static asset changes do not require a restart. Do not upload `.env` or the project directory itself.
 
 The `krumpy-desktop` service uses the same server and account database with `NEXTSTEP_ORIGIN=https://krumpy.xyz`, port `18767`, and a separate public directory at `~/nextstep-krumpy-site`. Upload public asset changes to both site directories when they should apply to both hostnames, and restart both desktop services after changing `server.py`. The `nextstep-web` tunnel routes each hostname to its corresponding port.
 

@@ -18,7 +18,7 @@ from contextlib import contextmanager
 from http import cookies
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlencode, urlsplit
+from urllib.parse import parse_qs, quote, unquote, urlencode, urlsplit
 
 from cryptography.fernet import Fernet, InvalidToken
 
@@ -44,7 +44,7 @@ PUBLIC_FILES = {
     "/browser.js", "/account.js", "/office.js", "/file-viewer.js", "/window-menu.js", "/wallpaper.png", "/dancing-transparent.gif",
     "/music.js", "/spotify-config.js", "/spotify-callback.html", "/spotify-callback.js", "/code-editor.js", "/local-drive.js",
     "/apps.css", "/apps-setup.js", "/apps.js", "/projects.js", "/K-NOTICE.txt",
-    "/retro/index.html", "/retro/diary.html", "/retro/radio.html", "/compiler-worker.js", "/k-worker.js", "/temple.js",
+    "/retro/index.html", "/retro/diary.html", "/retro/radio.html", "/compiler-worker.js", "/k-worker.js", "/temple.js", "/windows-xp.js",
 }
 COMPILER_FILES = {
     "/k.wasm",
@@ -69,10 +69,26 @@ TYPES = {
     ".png": "image/png", ".gif": "image/gif", ".wasm": "application/wasm",
     ".txt": "text/plain; charset=utf-8", ".config": "text/plain; charset=utf-8", ".sh": "text/plain; charset=utf-8",
     ".gz": "application/gzip",
+    ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp",
+    ".avif": "image/avif", ".bmp": "image/bmp", ".ico": "image/vnd.microsoft.icon",
 }
+WALLPAPER_EXTENSIONS = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".bmp", ".ico"}
 attempts = {}
 attempt_lock = threading.Lock()
 oauth_attempts = {}
+
+
+def wallpaper_files():
+    folder = ROOT / "wallpapers"
+    if not folder.exists():
+        return []
+    if folder.is_symlink() or folder.resolve().parent != ROOT:
+        raise OSError("Wallpaper folder must be inside the public site directory.")
+    return sorted(
+        (file for file in folder.iterdir()
+         if file.suffix.lower() in WALLPAPER_EXTENSIONS and not file.is_symlink() and file.is_file()),
+        key=lambda file: file.name.casefold(),
+    )
 
 
 @contextmanager
@@ -437,12 +453,29 @@ class Handler(BaseHTTPRequestHandler):
                 self.end_headers()
                 shutil.copyfileobj(source, self.wfile, length=65536)
             return
-        self.send_data(200, target.read_bytes(), TYPES.get(target.suffix, "application/octet-stream"))
+        self.send_data(200, target.read_bytes(), TYPES.get(target.suffix.lower(), "application/octet-stream"))
 
     def do_GET(self):
         path = urlsplit(self.path).path
         current = session(self.token())
-        if path == "/auth/discord/start":
+        if path == "/api/wallpapers" or path.startswith("/wallpapers/"):
+            try:
+                files = wallpaper_files()
+                if path == "/api/wallpapers":
+                    self.json(200, {"wallpapers": [
+                        {"name": file.stem, "url": "/wallpapers/" + quote(file.name, safe="")}
+                        for file in files
+                    ]})
+                else:
+                    filename = unquote(path.removeprefix("/wallpapers/"))
+                    if any(file.name == filename for file in files):
+                        self.file("/wallpapers/" + filename)
+                    else:
+                        self.send_data(404, b"Not found", "text/plain; charset=utf-8")
+            except OSError as error:
+                self.log_error("Unable to read wallpapers: %s", error)
+                self.json(500, {"error": "Unable to read the wallpaper folder."})
+        elif path == "/auth/discord/start":
             self.discord_start(current)
         elif path == "/auth/discord/callback":
             self.discord_callback(current)

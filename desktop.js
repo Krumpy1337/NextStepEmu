@@ -336,25 +336,78 @@ note.addEventListener('input', () => {
   }
 });
 
-const swatches = [...document.querySelectorAll('[data-background]')].filter(element => element.classList.contains('swatch'));
+const backgroundSwatches = () => [...document.querySelectorAll('.swatch[data-background]')];
+const wallpaperSwatches = document.getElementById('wallpaper-swatches');
+const wallpaperStatus = document.getElementById('wallpaper-status');
+const refreshWallpapers = document.getElementById('refresh-wallpapers');
+let currentBackground = 'wallpaper';
 function setBackground(name) {
+  currentBackground = name;
   desktop.dataset.background = name;
+  const swatches = backgroundSwatches();
+  const selected = swatches.find(button => button.dataset.background === name);
+  if (selected?.dataset.wallpaperUrl) {
+    desktop.style.setProperty('--desktop-image', `url("${selected.dataset.wallpaperUrl}")`);
+  } else desktop.style.removeProperty('--desktop-image');
   swatches.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.background === name)));
 }
 try {
   const savedBackground = workspaceStorage.getItem('nextstep-background');
-  if (swatches.some(button => button.dataset.background === savedBackground)) setBackground(savedBackground);
+  if (backgroundSwatches().some(button => button.dataset.background === savedBackground)) setBackground(savedBackground);
+  else if (savedBackground?.startsWith('image:')) currentBackground = savedBackground;
 } catch {
   document.querySelector('.prefs-footnote').textContent = 'Local storage unavailable; changes will not persist.';
 }
-swatches.forEach(button => button.addEventListener('click', () => {
+document.querySelector('.prefs-content').addEventListener('click', event => {
+  const button = event.target.closest('.swatch[data-background]');
+  if (!button) return;
   setBackground(button.dataset.background);
+  desktop.dispatchEvent(new CustomEvent('workspace-background-change'));
   try {
     workspaceStorage.setItem('nextstep-background', button.dataset.background);
   } catch {
     document.querySelector('.prefs-footnote').textContent = 'Unable to save background in this browser.';
   }
-}));
+});
+
+async function loadWallpapers() {
+  refreshWallpapers.disabled = true;
+  wallpaperStatus.textContent = 'Loading wallpapers...';
+  try {
+    const response = await fetch('/api/wallpapers', { cache: 'no-store' });
+    if (!response.ok) throw new Error(`Server returned ${response.status}.`);
+    const data = await response.json();
+    if (!Array.isArray(data.wallpapers) || !data.wallpapers.every(image =>
+      typeof image.name === 'string' && typeof image.url === 'string' &&
+      /^\/wallpapers\/[A-Za-z0-9_.!~*'()%\-]+$/.test(image.url))) {
+      throw new Error('Invalid wallpaper list.');
+    }
+    const buttons = data.wallpapers.map(image => {
+      const button = document.createElement('button');
+      button.className = 'swatch';
+      button.dataset.background = image.url === '/wallpapers/wallpaper.png' ? 'wallpaper' : `image:${image.url}`;
+      button.dataset.wallpaperUrl = image.url;
+      button.style.backgroundImage = `url("${image.url}")`;
+      button.setAttribute('aria-label', image.name);
+      button.title = image.name;
+      return button;
+    });
+    wallpaperSwatches.replaceChildren(...buttons);
+    const available = backgroundSwatches().some(button => button.dataset.background === currentBackground);
+    if (available) setBackground(currentBackground);
+    else setBackground('slate');
+    wallpaperStatus.textContent = !available ? 'Selected wallpaper is no longer available. Choose another background.' :
+      buttons.length ? `${buttons.length} image${buttons.length === 1 ? '' : 's'} available.` :
+        'No images found. Add pictures to the wallpapers folder, then refresh.';
+  } catch (error) {
+    console.error('Unable to load wallpapers:', error);
+    wallpaperStatus.textContent = `Unable to load wallpapers: ${error.message} Try Refresh images.`;
+  } finally {
+    refreshWallpapers.disabled = false;
+  }
+}
+refreshWallpapers.addEventListener('click', loadWallpapers);
+loadWallpapers();
 
 const themeButtons = [...document.querySelectorAll('.theme-swatch')];
 function setWindowTheme(theme) {

@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#555555">
   <title>NeXTstep — a little computer on the web</title>
-  <link rel="stylesheet" href="style.css?v=19">
+  <link rel="stylesheet" href="style.css?v=21">
   <link rel="stylesheet" href="apps.css?v=2">
   <script src="session.js"></script>
-  <script src="account.js?v=5" defer></script>
+  <script src="account.js?v=6" defer></script>
   <script src="apps-setup.js?v=2" defer></script>
-  <script src="desktop.js?v=14" defer></script>
-  <script src="btop.js?v=1" defer></script>
-  <script src="terminal.js?v=11" defer></script>
+  <script src="desktop.js?v=15" defer></script>
+  <script src="btop.js?v=2" defer></script>
+  <script src="terminal.js?v=12" defer></script>
   <script src="browser.js?v=2" defer></script>
   <script src="spotify-config.js" defer></script>
   <script src="music.js?v=3" defer></script>
@@ -20,10 +20,11 @@
   <script src="office.js" defer></script>
   <script src="file-viewer.js?v=5" defer></script>
   <script src="local-drive.js?v=2" defer></script>
-  <script src="apps.js?v=1" defer></script>
+  <script src="apps.js?v=2" defer></script>
   <script src="projects.js?v=1" defer></script>
   <script src="window-menu.js?v=2" defer></script>
   <script src="temple.js" type="module"></script>
+  <script src="windows-xp.js" type="module"></script>
 </head>
 <body>
   <svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -61,6 +62,7 @@
       <button data-open="code">Code Editor <span>›</span></button>
       <button data-open="office">Office <span>›</span></button>
       <button data-open="templeos">TempleOS <span>›</span></button>
+      <button data-open="windowsxp">Windows XP <span>›</span></button>
       <button data-open="notes">Read Me <span>›</span></button>
       <button data-open="preferences">Preferences <span>›</span></button>
       <button data-open="system">System Properties <span>›</span></button>
@@ -237,6 +239,22 @@
         </div>
       </article>
 
+      <article class="window temple-window" id="window-windowsxp" data-window="windowsxp" aria-label="Windows XP virtual machine window" hidden>
+        <div class="titlebar"><button class="window-close" aria-label="Close Windows XP"></button><span>Windows XP — Virtual Machine</span><button class="window-minimize" aria-label="Minimize Windows XP"></button></div>
+        <div class="window-content temple-content">
+          <div class="browser-toolbar temple-toolbar">
+            <button class="classic-button" id="xp-power">Power On</button>
+            <button class="classic-button" id="xp-mouse" disabled>Capture Mouse</button>
+            <button class="classic-button" id="xp-erase">Erase Disk…</button>
+            <label for="xp-iso">Installation ISO:</label>
+            <input id="xp-iso" type="file" accept=".iso,application/x-iso9660-image">
+            <button class="classic-button" id="xp-eject" disabled>Eject ISO</button>
+          </div>
+          <div class="temple-screen" id="xp-screen" tabindex="0" aria-label="Windows XP virtual machine screen. Click to type."><div class="temple-text"></div><canvas style="display:none"></canvas></div>
+          <div class="browser-status temple-status" id="xp-status" role="status">Powered off. Select your licensed Windows XP installation ISO to install, or start without it to boot an existing disk.</div>
+        </div>
+      </article>
+
       <article class="window notes-window" id="window-notes" data-window="notes" aria-label="Notes window" hidden>
         <div class="titlebar"><button class="window-close" aria-label="Close Notes"></button><span>ReadMe.txt — Edit</span><button class="window-minimize" aria-label="Minimize Notes"></button></div>
         <div class="window-content notes-content">
@@ -279,7 +297,17 @@ Enjoy your stay.</textarea>
 
       <article class="window prefs-window" id="window-preferences" data-window="preferences" aria-label="Preferences window" hidden>
         <div class="titlebar"><button class="window-close" aria-label="Close Preferences"></button><span>Preferences</span><button class="window-minimize" aria-label="Minimize Preferences"></button></div>
-        <div class="window-content prefs-content"><h2>Local Settings</h2><p>Choose your workspace background.</p><div class="swatches" aria-label="Desktop background"><button data-background="wallpaper" class="swatch wallpaper" aria-label="Wallpaper" aria-pressed="true"></button><button data-background="slate" class="swatch slate" aria-label="Slate" aria-pressed="false"></button><button data-background="blue" class="swatch blue" aria-label="Blue" aria-pressed="false"></button><button data-background="olive" class="swatch olive" aria-label="Olive" aria-pressed="false"></button><button data-background="plum" class="swatch plum" aria-label="Plum" aria-pressed="false"></button></div><p>Window theme</p><div class="swatches theme-swatches" aria-label="Window theme"><button class="swatch theme-swatch theme-lavender" data-window-theme="lavender" aria-label="Lavender windows" aria-pressed="true"></button><button class="swatch theme-swatch theme-slate" data-window-theme="slate" aria-label="Slate windows" aria-pressed="false"></button><button class="swatch theme-swatch theme-ocean" data-window-theme="ocean" aria-label="Ocean windows" aria-pressed="false"></button><button class="swatch theme-swatch theme-rose" data-window-theme="rose" aria-label="Rose windows" aria-pressed="false"></button><button class="swatch theme-swatch theme-forest" data-window-theme="forest" aria-label="Forest windows" aria-pressed="false"></button></div><p><label for="window-motion">Window animations</label></p><select id="window-motion"><option value="always">Always animate</option><option value="system">Follow system motion preference</option><option value="off">Off</option></select><div class="rule"></div><p>Signed in as <strong class="current-account"></strong></p><button class="classic-button sign-out">Sign out</button><p class="prefs-footnote">Account files sync with the server. Guest files, notes, office drafts, and settings stay in this browser.</p><p id="prefs-account-status" role="status"></p></div>
+        <div class="window-content prefs-content">
+          <h2>Local Settings</h2>
+          <p>Choose your workspace background.</p>
+          <p id="solid-background-label">Solid colors</p>
+          <div class="swatches" role="group" aria-labelledby="solid-background-label"><button data-background="slate" class="swatch slate" aria-label="Slate" aria-pressed="false"></button><button data-background="blue" class="swatch blue" aria-label="Blue" aria-pressed="false"></button><button data-background="olive" class="swatch olive" aria-label="Olive" aria-pressed="false"></button><button data-background="plum" class="swatch plum" aria-label="Plum" aria-pressed="false"></button></div>
+          <p id="image-background-label">Images</p>
+          <div id="wallpaper-swatches" class="swatches wallpaper-swatches" role="group" aria-labelledby="image-background-label"><button data-background="wallpaper" data-wallpaper-url="/wallpapers/wallpaper.png" class="swatch wallpaper" aria-label="Wallpaper" title="Wallpaper" aria-pressed="true"></button></div>
+          <p id="wallpaper-status" role="status">Loading wallpapers...</p>
+          <button id="refresh-wallpapers" class="classic-button">Refresh images</button>
+          <p>Window theme</p><div class="swatches theme-swatches" aria-label="Window theme"><button class="swatch theme-swatch theme-lavender" data-window-theme="lavender" aria-label="Lavender windows" aria-pressed="true"></button><button class="swatch theme-swatch theme-slate" data-window-theme="slate" aria-label="Slate windows" aria-pressed="false"></button><button class="swatch theme-swatch theme-ocean" data-window-theme="ocean" aria-label="Ocean windows" aria-pressed="false"></button><button class="swatch theme-swatch theme-rose" data-window-theme="rose" aria-label="Rose windows" aria-pressed="false"></button><button class="swatch theme-swatch theme-forest" data-window-theme="forest" aria-label="Forest windows" aria-pressed="false"></button></div><p><label for="window-motion">Window animations</label></p><select id="window-motion"><option value="always">Always animate</option><option value="system">Follow system motion preference</option><option value="off">Off</option></select><div class="rule"></div><p>Signed in as <strong class="current-account"></strong></p><button class="classic-button sign-out">Sign out</button><p class="prefs-footnote">Account files sync with the server. Guest files, notes, office drafts, and settings stay in this browser.</p><p id="prefs-account-status" role="status"></p>
+        </div>
         <div class="settings-sync-controls" hidden>
           <p id="settings-sync-status" role="status" aria-live="polite"></p>
           <button class="classic-button" id="download-unsynced-settings">Download unsynced drafts</button>
@@ -321,6 +349,7 @@ Enjoy your stay.</textarea>
       <button data-open="music" title="Music Player" aria-label="Open Music Player"><svg><use href="#icon-music"></use></svg><span class="dock-indicator"></span></button>
       <button data-open="code" title="Code Editor" aria-label="Open Code Editor"><svg><use href="#icon-code"></use></svg><span class="dock-indicator"></span></button>
       <button data-open="templeos" title="TempleOS" aria-label="Open TempleOS"><svg><use href="#icon-temple"></use></svg><span class="dock-indicator"></span></button>
+      <button data-open="windowsxp" title="Windows XP" aria-label="Open Windows XP"><svg><use href="#icon-computer"></use></svg><span class="dock-indicator"></span></button>
       <button data-open="notes" title="Edit" aria-label="Open Notes"><svg><use href="#icon-note"></use></svg><span class="dock-indicator"></span></button>
       <button data-open="preferences" title="Preferences" aria-label="Open Preferences"><svg><use href="#icon-prefs"></use></svg><span class="dock-indicator"></span></button>
       <div class="dock-brand">N<span>e</span>X<span>T</span></div>
